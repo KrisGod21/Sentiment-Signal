@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SentimentSignal - Social-Driven Market Intelligence</title>
+    <meta name="description" content="Professional sentiment analysis dashboard for retail investors">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+        <div class="logo">
+            <div class="logo-icon">📊</div>
+            <h1>SentimentSignal</h1>
+        </div>
+
+        <nav class="nav-menu">
+            <a href="#" class="nav-item active" data-page="dashboard">
+                <span class="nav-icon">📈</span>
+                <span class="nav-label">Dashboard</span>
+            </a>
+            <a href="#" class="nav-item" data-page="stocks">
+                <span class="nav-icon">💹</span>
+                <span class="nav-label">Stocks</span>
+            </a>
+            <a href="#" class="nav-item" data-page="sentiment">
+                <span class="nav-icon">🧠</span>
+                <span class="nav-label">Sentiment</span>
+            </a>
+            <a href="#" class="nav-item" data-page="backtest">
+                <span class="nav-icon">🔬</span>
+                <span class="nav-label">Backtesting</span>
+            </a>
+            <a href="#" class="nav-item" data-page="about">
+                <span class="nav-icon">ℹ️</span>
+                <span class="nav-label">About</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="status-indicator">
+                <span class="status-dot" id="apiStatus"></span>
+                <span class="status-text">API Ready</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Top Bar -->
+        <header class="top-bar">
+            <div class="search-container">
+                <input type="text" id="stockSearch" class="stock-search"
+                    placeholder="Search stocks (e.g., TCS.NS, INFY.NS, RELIANCE.NS)" list="stockSuggestions">
+                <datalist id="stockSuggestions">
+                    <option value="TCS.NS">TCS - Tata Consultancy Services</option>
+                    <option value="INFY.NS">INFY - Infosys</option>
+                    <option value="RELIANCE.NS">RELIANCE - Reliance Industries</option>
+                    <option value="HDFCBANK.NS">HDFCBANK - HDFC Bank</option>
+                    <option value="ICICIBANK.NS">ICICIBANK - ICICI Bank</option>
+                    <option value="HINDUNILVR.NS">HINDUNILVR - Hindustan Unilever</option>
+                    <option value="SBIN.NS">SBIN - State Bank of India</option>
+                    <option value="BHARTIARTL.NS">BHARTIARTL - Bharti Airtel</option>
+                    <option value="ITC.NS">ITC - ITC Limited</option>
+                    <option value="KOTAKBANK.NS">KOTAKBANK - Kotak Mahindra Bank</option>
+                    <option value="LT.NS">LT - Larsen & Toubro</option>
+                    <option value="AXISBANK.NS">AXISBANK - Axis Bank</option>
+                    <option value="WIPRO.NS">WIPRO - Wipro</option>
+                    <option value="TATASTEEL.NS">TATASTEEL - Tata Steel</option>
+                    <option value="MARUTI.NS">MARUTI - Maruti Suzuki</option>
+                </datalist>
+                <button id="analyzeBtn" class="analyze-btn">Analyze</button>
+            </div>
+
+            <div class="time-range-selector">
+                <button class="time-btn" data-days="30">1M</button>
+                <button class="time-btn active" data-days="90">3M</button>
+                <button class="time-btn" data-days="180">6M</button>
+            </div>
+        </header>
+
+        <!-- Dashboard Content -->
+        <div class="dashboard-content" id="dashboardContent">
+            <!-- Welcome State - Hero Section -->
+            <div class="welcome-state" id="welcomeState">
+                <div class="hero-content">
+                    <div class="hero-left">
+                        <div class="hero-badge">
+                            <span class="badge-icon">⚡</span>
+                            <span>AI-Powered Market Intelligence</span>
+                        </div>
+                        <h1 class="hero-title">
+                            Turning Market<br>
+                            Noise into<br>
+                            <span class="gradient-text">Investment Signals</span>
+                        </h1>
+                        <p class="hero-subtitle">
+                            SentimentSignal analyzes social media and news sentiment for NIFTY 50 stocks, correlating
+                            market mood with price movements to generate actionable Buy, Hold, or Sell signals.
+                        </p>
+                        <div class="hero-buttons">
+                            <button class="primary-btn" onclick="document.getElementById('stockSearch').focus()">
+                                View Dashboard <span class="btn-arrow">→</span>
+                            </button>
+                            <button class="secondary-btn" onclick="showAbout()">
+                                How It Works
+                            </button>
+                        </div>
+                        <div class="hero-stats">
+                            <div class="stat-box">
+                                <span class="stat-number">50+</span>
+                                <span class="stat-label">NIFTY Stocks</span>
+                            </div>
+                            <div class="stat-box">
+                                <span class="stat-number">10K+</span>
+                                <span class="stat-label">Daily Signals</span>
+                            </div>
+                            <div class="stat-box">
+                                <span class="stat-number">85%</span>
+                                <span class="stat-label">Accuracy Rate</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="hero-right">
+                        <div class="floating-card">
+                            <div class="card-header">
+                                <div class="stock-icon">📈</div>
+                                <div class="stock-details">
+                                    <span class="stock-name">RELIANCE</span>
+                                    <span class="stock-fullname">Reliance Industries</span>
+                                </div>
+                                <div class="stock-change positive">
+                                    <span>+1.62%</span>
+                                    <span class="change-label">Today</span>
+                                </div>
+                            </div>
+                            <div class="mini-chart">
+                                <svg viewBox="0 0 300 100" class="chart-svg">
+                                    <!-- Price line (cyan) -->
+                                    <polyline fill="none" stroke="#00d4ff" stroke-width="2"
+                                        points="0,80 30,75 60,70 90,65 120,60 150,55 180,50 210,45 240,35 270,30 300,25" />
+                                    <!-- Sentiment line (green dashed) -->
+                                    <polyline fill="none" stroke="#00ff88" stroke-width="2" stroke-dasharray="5,5"
+                                        points="0,70 30,68 60,65 90,60 120,58 150,55 180,52 210,48 240,40 270,35 300,30" />
+                                    <!-- Buy signal dot -->
+                                    <circle cx="270" cy="30" r="6" fill="#00ff88" />
+                                </svg>
+                                <div class="buy-signal">
+                                    <span class="signal-icon">↗</span> BUY
+                                </div>
+                            </div>
+                            <div class="chart-legend">
+                                <span class="legend-item"><span class="legend-line cyan"></span> Price</span>
+                                <span class="legend-item"><span class="legend-line green"></span> Sentiment</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Neon Glow Orbs -->
+                <div class="glow-orb orb-1"></div>
+                <div class="glow-orb orb-2"></div>
+            </div>
+
+            <!-- About Section -->
+            <div class="about-section hidden" id="aboutSection">
+                <div class="about-header">
+                    <div class="hero-badge">
+                        <span class="badge-icon">ℹ️</span>
+                        <span>How It Works</span>
+                    </div>
+                    <h1 class="about-title">
+                        Understanding<br>
+                        <span class="gradient-text">SentimentSignal</span>
+                    </h1>
+                    <p class="about-intro">
+                        Our AI-powered platform analyzes market sentiment from news and social media to help you make
+                        smarter investment decisions.
+                    </p>
+                </div>
+
+                <div class="process-steps">
+                    <div class="step-card glass-panel">
+                        <div class="step-number">01</div>
+                        <div class="step-icon">📰</div>
+                        <h3>News Aggregation</h3>
+                        <p>We collect real-time news articles from Google News and financial sources for your selected
+                            stock ticker.</p>
+                    </div>
+
+                    <div class="step-card glass-panel">
+                        <div class="step-number">02</div>
+                        <div class="step-icon">🧠</div>
+                        <h3>AI Sentiment Analysis</h3>
+                        <p>Our dual-model approach uses FinBERT and RoBERTa to analyze each headline for positive,
+                            negative, or neutral sentiment.</p>
+                    </div>
+
+                    <div class="step-card glass-panel">
+                        <div class="step-number">03</div>
+                        <div class="step-icon">📊</div>
+                        <h3>Signal Correlation</h3>
+                        <p>We correlate sentiment scores with historical price movements to identify patterns and
+                            generate actionable signals.</p>
+                    </div>
+
+                    <div class="step-card glass-panel">
+                        <div class="step-number">04</div>
+                        <div class="step-icon">🔬</div>
+                        <h3>Backtesting</h3>
+                        <p>Every signal is backtested against real market data to measure performance and validate our
+                            AI strategy.</p>
+                    </div>
+                </div>
+
+                <div class="tech-section glass-panel">
+                    <h3 class="section-title">Technology Stack</h3>
+                    <div class="tech-grid">
+                        <div class="tech-item">
+                            <span class="tech-icon">🤖</span>
+                            <span class="tech-name">FinBERT</span>
+                            <span class="tech-desc">Financial sentiment AI</span>
+                        </div>
+                        <div class="tech-item">
+                            <span class="tech-icon">🧠</span>
+                            <span class="tech-name">RoBERTa</span>
+                            <span class="tech-desc">Social context analysis</span>
+                        </div>
+                        <div class="tech-item">
+                            <span class="tech-icon">📈</span>
+                            <span class="tech-name">yFinance</span>
+                            <span class="tech-desc">Real-time price data</span>
+                        </div>
+                        <div class="tech-item">
+                            <span class="tech-icon">⚡</span>
+                            <span class="tech-name">Flask API</span>
+                            <span class="tech-desc">Fast backend server</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="disclaimer glass-panel">
+                    <h4>⚠️ Disclaimer</h4>
+                    <p>SentimentSignal is for educational and research purposes only. This is not financial advice.
+                        Always do your own research and consult with a qualified financial advisor before making
+                        investment decisions.</p>
+                </div>
+
+                <button class="back-btn" onclick="showDashboard()">
+                    ← Back to Dashboard
+                </button>
+            </div> <!-- Loading State -->
+            <div class="loading-state hidden" id="loadingState">
+                <div class="loading-spinner"></div>
+                <h3>Analyzing Market Sentiment...</h3>
+                <p>Fetching news, analyzing sentiment, and running backtest</p>
+            </div>
+
+            <!-- Results Grid -->
+            <div class="results-grid hidden" id="resultsGrid">
+                <!-- Stock Header -->
+                <div class="stock-header glass-panel">
+                    <div class="stock-info">
+                        <h2 id="stockTicker">TCS.NS</h2>
+                        <p id="stockTimestamp">Last updated: --</p>
+                    </div>
+                </div>
+
+                <!-- Sentiment Overview Card -->
+                <div class="card glass-panel sentiment-card">
+                    <div class="card-header-row">
+                        <h3 class="card-title">Sentiment Overview</h3>
+                        <span class="card-subtitle" id="analysisTime">Real-time Analysis</span>
+                    </div>
+                    <div class="sentiment-main">
+                        <div class="sentiment-left">
+                            <div class="sentiment-meter">
+                                <svg class="meter-svg" viewBox="0 0 200 120">
+                                    <defs>
+                                        <linearGradient id="meterGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                            <stop offset="0%" style="stop-color:#ff4444" />
+                                            <stop offset="50%" style="stop-color:#ffaa00" />
+                                            <stop offset="100%" style="stop-color:#00ff88" />
+                                        </linearGradient>
+                                    </defs>
+                                    <path class="meter-bg" d="M 20 100 A 80 80 0 0 1 180 100" fill="none"
+                                        stroke="#1a1f3a" stroke-width="16" />
+                                    <path id="meterFill" class="meter-fill" d="M 20 100 A 80 80 0 0 1 180 100"
+                                        fill="none" stroke="#00ff88" stroke-width="16" stroke-linecap="round"
+                                        stroke-dasharray="251.2" stroke-dashoffset="125.6" />
+                                    <text id="sentimentScore" x="100" y="85" text-anchor="middle"
+                                        class="meter-text">0.00</text>
+                                    <text x="100" y="105" text-anchor="middle" class="meter-label">Sentiment
+                                        Score</text>
+                                </svg>
+                            </div>
+                            <div class="meter-scale">
+                                <span class="scale-label negative">-1.0 Bearish</span>
+                                <span class="scale-label positive">+1.0 Bullish</span>
+                            </div>
+                        </div>
+                        <div class="sentiment-center">
+                            <div id="sentimentBadge" class="sentiment-badge badge-hold">HOLD</div>
+                            <p class="signal-description" id="signalDescription">Waiting for analysis...</p>
+                        </div>
+                        <div class="sentiment-right">
+                            <div class="sentiment-stats-vertical">
+                                <div class="stat-row">
+                                    <div class="stat-icon">📰</div>
+                                    <div class="stat-info">
+                                        <span id="articleCount" class="stat-value">0</span>
+                                        <span class="stat-label">Articles</span>
+                                    </div>
+                                </div>
+                                <div class="stat-row positive">
+                                    <div class="stat-icon">📈</div>
+                                    <div class="stat-info">
+                                        <span id="positiveCount" class="stat-value">0</span>
+                                        <span class="stat-label">Positive</span>
+                                    </div>
+                                </div>
+                                <div class="stat-row negative">
+                                    <div class="stat-icon">📉</div>
+                                    <div class="stat-info">
+                                        <span id="negativeCount" class="stat-value">0</span>
+                                        <span class="stat-label">Negative</span>
+                                    </div>
+                                </div>
+                                <div class="stat-row neutral">
+                                    <div class="stat-icon">➖</div>
+                                    <div class="stat-info">
+                                        <span id="neutralCount" class="stat-value">0</span>
+                                        <span class="stat-label">Neutral</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chart Card -->
+                <div class="card glass-panel chart-card">
+                    <h3 class="card-title">Sentiment vs Price Analysis</h3>
+                    <div class="chart-container">
+                        <canvas id="sentimentChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Top Signal Drivers -->
+                <div class="card glass-panel drivers-card">
+                    <h3 class="card-title">Top Signal Drivers</h3>
+                    <div class="drivers-tabs">
+                        <button class="driver-tab active" data-type="positive">Most Positive</button>
+                        <button class="driver-tab" data-type="negative">Most Negative</button>
+                    </div>
+                    <div id="driversContent" class="drivers-list">
+                        <!-- News items will be inserted here -->
+                    </div>
+                </div>
+
+                <!-- Backtesting Results -->
+                <div class="card glass-panel backtest-card">
+                    <h3 class="card-title">Backtesting Results</h3>
+                    <div class="backtest-comparison">
+                        <div class="strategy-column">
+                            <div class="strategy-label">AI Sentiment Strategy</div>
+                            <div id="strategyReturn" class="strategy-return positive">+0.00%</div>
+                            <div class="strategy-metrics">
+                                <div class="metric">
+                                    <span class="metric-label">Final Value</span>
+                                    <span id="strategyValue" class="metric-value">₹0</span>
+                                </div>
+                                <div class="metric">
+                                    <span class="metric-label">Trades</span>
+                                    <span id="totalTrades" class="metric-value">0</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="vs-divider">VS</div>
+                        <div class="strategy-column">
+                            <div class="strategy-label">Buy & Hold</div>
+                            <div id="buyholdReturn" class="strategy-return">+0.00%</div>
+                            <div class="strategy-metrics">
+                                <div class="metric">
+                                    <span class="metric-label">Final Value</span>
+                                    <span id="buyholdValue" class="metric-value">₹0</span>
+                                </div>
+                                <div class="metric">
+                                    <span class="metric-label">Max Drawdown</span>
+                                    <span id="maxDrawdown" class="metric-value">0%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="alpha-display">
+                        <span class="alpha-label">Alpha Generated</span>
+                        <span id="alphaValue" class="alpha-value">+0.00%</span>
+                    </div>
+                </div>
+
+                <!-- Strategy Summary -->
+                <div class="card glass-panel summary-card">
+                    <h3 class="card-title">Strategy Summary</h3>
+                    <p id="strategySummary" class="summary-text">
+                        Awaiting analysis...
+                    </p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- JavaScript -->
+    <script src="script.js"></script>
+</body>
+
+</html>
